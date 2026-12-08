@@ -17,7 +17,7 @@ Installing OpenShift in a disconnected environment is as easy as adding three ex
 We will also create an SSH key that can be used for debugging.
 But nothing will go wrong, so we won't use it! 😊
 
-Creating and SSH key is not required for any OpenShift installation, connected or disconnected, but it's a good idea to include one just in case...
+Creating an SSH key is not required for any OpenShift installation, connected or disconnected, but it's a good idea to include one just in case...
 --
 
 The diagram below is a reminder that your [.highside]#disco.lab cluster# is completely disconnected from the public internet.
@@ -152,7 +152,7 @@ That __pull secret__ provides credentials for several Red Hat image registries, 
 The __pull secret__ that gets added to a disconnected installation's `install-config.yaml` is only required to provide credentials for the `mirror-registry`.
 --
 
-=== Add imageContentSources
+=== Add imageDigestSources
 
 image::install-config-4.svg[initial config,width=600]
 
@@ -179,11 +179,11 @@ fi
 If the check command said that something is wrong, please make sure that `oc-mirror` has finished uploading.
 
 If the `oc-mirror` upload completed successfully, and the check command still says something is wrong, it's possible that your __results files__ were written to a different directory.
-Look for a directory called `oc-mirror-workspace` on your [.highside]#highside# system.
+Look for a `working-dir/cluster-resources` directory somewhere else on your [.highside]#highside# system.
 Or ask a lab assistant for help.
 --
 
-When the check command says that everything looks good, you can add the `ImageDigestSources:` data to your `install-config.yaml` with the following command.
+When the check command says that everything looks good, you can add the `imageDigestSources:` data to your `install-config.yaml` with the following command.
 
 [.highside,source,bash,role=execute]
 ----
@@ -261,7 +261,7 @@ In addition to the base template, you should have sections for:
 
 {counter:inspect}. Pull Secret under `pullSecret:`
 
-{counter:inspect}. Mirror Registry under `imageContentSources:`
+{counter:inspect}. Mirror Registry under `imageDigestSources:`
 
 {counter:inspect}. Mirror Registry Certificate Authority under `additionalTrustBundle:`
 
@@ -284,7 +284,7 @@ cp -v /mnt/high-side-data/install-config.yaml /mnt/high-side-data/install-config
 == Running the Installation
 
 With all of the installation questions answered, `openshift-install` can now automate the installation of your disconnected cluster.
-Let's kick off your disconnectd OpenShift installation!
+Let's kick off your disconnected OpenShift installation!
 
 image::install-config-6.svg[initial config,width=600]
 
@@ -323,7 +323,7 @@ INFO Time elapsed: 47m6s
 
 
 [IMPORTANT]
-This `disco.lab` OpenShift cluster will take about 30 minutes to install.
+This `disco.lab` OpenShift cluster will take about 45 minutes to install.
 
 Please go on to the next section and work with the pre-built [.salsa]#salsa.lab cluster# while the installation completes.
 

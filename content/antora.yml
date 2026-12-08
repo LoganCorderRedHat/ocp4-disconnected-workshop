@@ -7,11 +7,13 @@ nav:
 
 asciidoc:
   attributes:
-    openshift_version: '4.20'
-    openshift_channel: stable-4.20
-    openshift_min_version: 4.20.8
-    openshift_max_version: 4.20.8
-    mirror_registry_version: 2.0.7
+    openshift_version: '5.0'
+    openshift_version_dashed: '5-0'
+    openshift_channel: stable-5.0
+    openshift_min_version: 5.0.1
+    openshift_max_version: 5.0.3
+    mirror_registry_version: 2.0.13
+    oc_mirror_version: 4.22.24
 
     page-pagination: true
     page-links:

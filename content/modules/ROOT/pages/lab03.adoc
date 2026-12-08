@@ -18,7 +18,7 @@ Examples of alternative _image registries_ include.
 
 The tasks in this lab include:
 
-{counter:overview}. Transfering the installation content to the [.highside]#highside# system using `rsync`
+{counter:overview}. Transferring the installation content to the [.highside]#highside# system using `rsync`
 
 {counter:overview}. Connecting to the [.highside]#highside# system and proving that it's disconnected
 
@@ -39,7 +39,7 @@ We will start by copying the `mirror-registry` file from the [.lowside]#jump# sy
 Installing the `mirror-registry` takes ~8 minutes.
 
 We will demonstrate that the [.highside]#highside# system is disconnected while we wait for the download to complete.
-Then we will end this section by transferring the ~25GB of OpenShift installation images across the __air gap__ and in to the disconnected `mirror-registry`.
+Then we will end this section by transferring the ~30 GB of OpenShift installation images across the __air gap__ and in to the disconnected `mirror-registry`.
 
 == Creating a Mirror Registry
 
@@ -191,7 +191,7 @@ You can confirm the download finished by looking in your `tmux` pane to see if y
 ----
 ...
 2026/10/14 20:43:51  [INFO]   : === Results ===
-2026/10/14 20:43:51  [INFO]   :  ✓  193 / 193 release images mirrored successfully
+2026/10/14 20:43:51  [INFO]   :  ✓  396 / 396 release images mirrored successfully
 2026/10/14 20:43:51  [INFO]   :  ✓  5 / 5 operator images mirrored successfully
 2026/10/14 20:43:51  [INFO]   :  ✓  1 / 1 additional images mirrored successfully
 2026/10/14 20:43:51  [INFO]   : 📦 Preparing the tarball archive...
@@ -205,7 +205,7 @@ After the `oc-mirror` command has completed, use `rsync` on the [.lowside]#jump#
 [TIP]
 --
 Please run the `rsync` command in your `tmux` session.
-This will allow you to keep working on the next section while `rsync` moves ~25 GB of data.
+This will allow you to keep working on the next section while `rsync` moves ~30 GB of data.
 The `rsync` tasks should complete in about 5 minutes.
 --
 
@@ -330,7 +330,7 @@ oc-mirror -c imageset-config.yaml --from=file:///mnt/high-side-data/ docker://$(
 ----
 2026/10/14 20:55:52  [INFO]   :👋👋 Hello, welcome to oc-mirror
 2026/10/14 20:55:52  [INFO]   : ⚙️  setting up the environment for you...
-2026/10/14 20:55:52  [INFO]   : ⚙️  environment version: 4.20.0-202512070314.p2.gf4775a2.assembly.stream.el9-f4775a2
+2026/10/14 20:55:52  [INFO]   : ⚙️  environment version: 4.22.0-202611210521.p2.g7860a5e.assembly.stream.el9-7860a5e
 2026/10/14 20:55:52  [INFO]   :🔀🔀 workflow mode: diskToMirror 
 2026/10/14 20:55:52  [INFO]   : Verified we can authenticate against registry "ip-10-0-56-149.us-east-2.compute.internal:8443"
 2026/10/14 20:55:52  [INFO]   :📦📦 Extracting mirror archive(s)...
@@ -338,19 +338,19 @@ oc-mirror -c imageset-config.yaml --from=file:///mnt/high-side-data/ docker://$(
 2026/10/14 21:02:55  [INFO]   : 🕵  going to discover the necessary images...
 2026/10/14 21:02:55  [INFO]   :🔍🔍 collecting release images...
 2026/10/14 21:02:55  [INFO]   :🔍🔍 collecting operator images...
- ✓   () Collecting catalog registry.redhat.io/redhat/redhat-operator-index:v4.20 
+ ✓   () Collecting catalog registry.redhat.io/redhat/redhat-operator-index:v5.0 
 2026/10/14 21:02:55  [INFO]   :🔍🔍 collecting additional images...
 2026/10/14 21:02:55  [INFO]   :🔍🔍 collecting helm images...
 2026/10/14 21:02:55  [INFO]   :🚀🚀 Start copying the images...
-2026/10/14 21:02:55  [INFO]   :📌📌 images to copy 199 
+2026/10/14 21:02:55  [INFO]   :📌📌 images to copy 402 
  ✓   (29s)  ocp-v4.0-art-dev@sha256:0662bb5072a8076af3a038024e0a674d44938143e0a3dcc74559da39d15687a8 ➡️  ip-10-0-56-149.us-east-2.compute.internal:8443/openshift/  
 
 ... a long, mind-expanding, upload ...
 
-199 / 199 (15m51s) [=======================================================================================================================================================================] 100 %
- ✓   (1m16s)  redhat-operator-index:v4.20 ➡️  ip-10-0-56-149.us-east-2.compute.internal:8443/redhat/  
+402 / 402 (15m51s) [=======================================================================================================================================================================] 100 %
+ ✓   (1m16s)  redhat-operator-index:v5.0 ➡️  ip-10-0-56-149.us-east-2.compute.internal:8443/redhat/  
 2026/10/14 21:18:46  [INFO]   : === Results ===
-2026/10/14 21:18:46  [INFO]   :  ✓  193 / 193 release images mirrored successfully
+2026/10/14 21:18:46  [INFO]   :  ✓  396 / 396 release images mirrored successfully
 2026/10/14 21:18:46  [INFO]   :  ✓  5 / 5 operator images mirrored successfully
 2026/10/14 21:18:46  [INFO]   :  ✓  1 / 1 additional images mirrored successfully
 2026/10/14 21:18:46  [INFO]   : 📄  Generating IDMS file...
@@ -358,9 +358,9 @@ oc-mirror -c imageset-config.yaml --from=file:///mnt/high-side-data/ docker://$(
 2026/10/14 21:18:46  [INFO]   : 📄  Generating ITMS file...
 2026/10/14 21:18:46  [INFO]   : /mnt/high-side-data/working-dir/cluster-resources/itms-oc-mirror.yaml file created
 2026/10/14 21:18:46  [INFO]   : 📄  Generating CatalogSource file...
-2026/10/14 21:18:46  [INFO]   : /mnt/high-side-data/working-dir/cluster-resources/cs-redhat-operator-index-v4-20.yaml file created
+2026/10/14 21:18:46  [INFO]   : /mnt/high-side-data/working-dir/cluster-resources/cs-redhat-operator-index-v5-0.yaml file created
 2026/10/14 21:18:46  [INFO]   : 📄  Generating ClusterCatalog file...
-2026/10/14 21:18:46  [INFO]   : /mnt/high-side-data/working-dir/cluster-resources/cc-redhat-operator-index-v4-20.yaml file created
+2026/10/14 21:18:46  [INFO]   : /mnt/high-side-data/working-dir/cluster-resources/cc-redhat-operator-index-v5-0.yaml file created
 2026/10/14 21:18:46  [INFO]   : 📄  Generating Signature Configmap...
 2026/10/14 21:18:46  [INFO]   : /mnt/high-side-data/working-dir/cluster-resources/signature-configmap.json file created
 2026/10/14 21:18:46  [INFO]   : /mnt/high-side-data/working-dir/cluster-resources/signature-configmap.yaml file created

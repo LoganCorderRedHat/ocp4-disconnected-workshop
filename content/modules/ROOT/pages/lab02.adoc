@@ -93,19 +93,26 @@ Press **Ctrl + Shift + V** to paste.
 Using **Ctrl + Insert** (copy) and **Shift + Insert** (paste) also works.
 
 The pasted commands won't run immediately.
-You must to hit Enter/Return yourself.
+You must hit Enter/Return yourself.
 --
 
 [%hardbreaks]
 Please begin by changing your directory to `/mnt/low-side-data/`
 Then use the following commands to download and extract the required tools.
 
-* `oc-mirror`: A plugin to the `oc` command for mirorring OpenShift releases, apps / Operators, additional images, and Helm charts
+* `oc-mirror`: A plugin to the `oc` command for mirroring OpenShift releases, apps / Operators, additional images, and Helm charts
+
+[NOTE]
+--
+OpenShift {openshift_version} doesn't publish `oc-mirror` next to the other client tools on mirror.openshift.com.
+This workshop uses the RHEL 9 build of `oc-mirror` from OpenShift {oc_mirror_version}, which can mirror OpenShift {openshift_version} releases.
+You can also download `oc-mirror` from the https://console.redhat.com/openshift/downloads[Red Hat Hybrid Cloud Console,window=_blank].
+--
 
 [.lowside,source,bash,role=execute,subs="attributes"]
 ----
 cd /mnt/low-side-data/
-curl -L -o oc-mirror.tar.gz https://mirror.openshift.com/pub/openshift-v4/clients/ocp/{openshift_min_version}/oc-mirror.tar.gz
+curl -L -o oc-mirror.tar.gz https://mirror.openshift.com/pub/openshift-v4/clients/ocp/{oc_mirror_version}/oc-mirror.rhel9.tar.gz
 tar -xzf oc-mirror.tar.gz
 rm -f oc-mirror.tar.gz
 chmod +x oc-mirror
@@ -172,12 +179,12 @@ Now that the mirroring and installation tools have been downloaded and extracted
 
 {counter:mirror}. Run `oc-mirror` with the YAML file
 
-** This process downloads ~25 GB of data and takes about 15 minutes in this workshop environment
+** This process downloads ~30 GB of data and takes about 15 minutes in this workshop environment
 ** We will run the download in a separate (`tmux`) terminal so that you can keep working.
 
 [NOTE]
 --
-A **_pull secret_** is JSON-formated data that combines authentication information for one or more Image Registries into a single file.
+A **_pull secret_** is JSON-formatted data that combines authentication information for one or more Image Registries into a single file.
 You can find your own _pull secret_ in the https://console.redhat.com/openshift/install/pull-secret[Red Hat Hybrid Cloud Console,window=_blank].
 
 This workshop provides a generic _pull secret_ in order to avoid delays logging in to the [.underline]#Hybrid Cloud Console# and avoid frustrations using `vi`, `nano` or `emacs`.
@@ -198,14 +205,14 @@ mkdir: created directory '/home/lab-user/.docker'
 '/home/lab-user/pull-secret-example.json' -> '/home/lab-user/.docker/config.json'
 ----
 
-Then create an `ImageSetConfiguration` YAML file that tells `oc-mirror` what to downloaded.
+Then create an `ImageSetConfiguration` YAML file that tells `oc-mirror` what to download.
 A template of this file is provided for you.
 To save time and storage, the template downloads:
 
-* Two specific versions of OpenShift
+* Two specific versions of OpenShift, `{openshift_min_version}` to install and `{openshift_max_version}` to update to later
 * One optional app / Operator, the `Web Terminal` Operator
 * One additional image, `registry.redhat.io/rhel8/support-tools`
-* No Helm charts will be download
+* No Helm charts will be downloaded
 
 [TIP]
 --
@@ -251,7 +258,7 @@ EOF
 **It takes ~15 minutes to download the installation images in this workshop environment.**
 
 Please run the next `oc-mirror` command in a `tmux` session.
-This will allow you to move on to the next section while `oc-mirror` downloads ~62 GB of data.
+This will allow you to move on to the next section while `oc-mirror` downloads ~30 GB of data.
 
 Your workshop environment has configured `tmux` to be as user-friendly as possible.
 --
@@ -301,19 +308,16 @@ oc-mirror --config imageset-config.yaml file:///mnt/low-side-data --v2
 ----
 [.output]
 ----
-W1008 23:48:58.215696   38057 mirror.go:102]
-
-
-Creating directory: /mnt/low-side-data/oc-mirror-workspace/src/publish
-Creating directory: /mnt/low-side-data/oc-mirror-workspace/src/v2
-Creating directory: /mnt/low-side-data/oc-mirror-workspace/src/charts
-Creating directory: /mnt/low-side-data/oc-mirror-workspace/src/release-signatures
-No metadata detected, creating new workspace
+[INFO]   : 👋 Hello, welcome to oc-mirror
+[INFO]   : ⚙️  setting up the environment for you...
+[INFO]   : 🔀 workflow mode: mirrorToDisk
+[INFO]   : 🕵  going to discover the necessary images...
+[INFO]   : 🔍 collecting release images...
 
 ...  a long, uncomfortable pause ...
 
-info: Mirroring completed in 14m12.12s (52.55MB/s)
-Creating archive /mnt/low-side-data/mirror_000001.tar
+[INFO]   : 📦 Preparing the tarball archive...
+[INFO]   : 👋 Goodbye, thank you for using oc-mirror
 ----
 
 === Summary

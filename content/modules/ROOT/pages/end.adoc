@@ -4,7 +4,7 @@
 
 Thank you for attending the [.underline]#Red Hat OpenShift Disco Lab: Installation In A Disconnected Environment#!
 
-Please use the Summit 2024 mobile app to leave feedback on how this Lab can be improved!
+Please let your workshop facilitators know how this Lab can be improved!
 
 == Acknowledgements
 

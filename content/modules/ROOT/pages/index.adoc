@@ -5,7 +5,7 @@ Welcome to the OpenShift **__Disco__**nnected Workshop!
 🪩 💃 It's DISCO time! 🕺 🪩
 
 In this workshop you will: learn about, prepare for, install and operate an OpenShift 4 cluster in a disconnected network.
-This is also known as installing OpenShift in a https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/installing_on_aws/installer-provisioned-infrastructure#installing-restricted-networks-aws-installer-provisioned[_restricted network_ or an _air gap network_,window=_blank].
+This is also known as installing OpenShift in a https://docs.redhat.com/en/documentation/openshift_container_platform/{openshift_version}/html/installing_on_aws/installer-provisioned-infrastructure#installing-restricted-networks-aws-installer-provisioned[_restricted network_ or an _air gap network_,window=_blank].
 
 The workshop environment (illustrated below) gives you access to several systems in different networks.
 
@@ -31,7 +31,7 @@ Before we begin let's consider a few use-cases for disconnected networks:
 == Understanding our lab environment
 
 The diagram below illustrates the various systems, networks and connections your workshop environment provides.
-The diagram will be simplifed and explained in more detail later.
+The diagram will be simplified and explained in more detail later.
 The workshop instructions will help you prepare the [.lowside]#jump system# to download the installation content, setup the [.highside]#highside system# to serve the content, and create the [.highside]#disco.lab# OpenShift cluster -- which doesn't exist yet.
 
 The [.salsa]#salsa network# and its systems were built automatically when the workshop environment was created.

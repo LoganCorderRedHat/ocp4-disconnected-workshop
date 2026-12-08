@@ -5,10 +5,13 @@
   become: false
   vars:
     mirror_uri: "https://mirror.openshift.com/pub/openshift-v4/x86_64/clients"
-    ocp_maj_ver: "4.14"
-    ocp_min_ver: "4.14.19"
-    ocp_max_ver: "4.14.20"
-    mirror_registry_ver: "1.3.11"
+    mirror_registry_uri: "https://mirror.openshift.com/pub/cgw/mirror-registry"
+    ocp_maj_ver: "5.0"
+    ocp_min_ver: "5.0.1"
+    ocp_max_ver: "5.0.3"
+    # OpenShift 5.0 does not publish oc-mirror with its client tools, so use the 4.22 RHEL 9 build
+    oc_mirror_ver: "4.22.24"
+    mirror_registry_ver: "2.0.13"
   tasks:
 
     - name: Install container-management module
@@ -28,10 +31,26 @@
         dest: /bin
         remote_src: true
       loop:
-        - "{{ mirror_uri }}/mirror-registry/{{ mirror_registry_ver }}/mirror-registry.tar.gz"
         - "{{ mirror_uri }}/ocp/{{ ocp_min_ver }}/openshift-install-linux-{{ ocp_min_ver }}.tar.gz"
-        - "{{ mirror_uri }}/ocp/{{ ocp_min_ver }}/openshift-client-linux-{{ ocp_min_ver }}.tar.gz"
-        - "{{ mirror_uri }}/ocp/{{ ocp_min_ver }}/oc-mirror.tar.gz"
+        - "{{ mirror_uri }}/ocp/{{ ocp_min_ver }}/openshift-client-linux-amd64-rhel9-{{ ocp_min_ver }}.tar.gz"
+        - "{{ mirror_uri }}/ocp/{{ oc_mirror_ver }}/oc-mirror.rhel9.tar.gz"
+
+    - name: Make mirror-registry directory
+      ansible.builtin.file:
+        path: /opt/mirror-registry
+        mode: "0755"
+        owner: lab-user
+        group: lab-user
+        state: directory
+
+    # mirror-registry 2.x loads image-archive.tar, execution-environment.tar and sqlite3.tar from its own directory
+    - name: Pull mirror-registry
+      ansible.builtin.unarchive:
+        src: "{{ mirror_registry_uri }}/{{ mirror_registry_ver }}/mirror-registry-amd64.tar.gz"
+        dest: /opt/mirror-registry
+        owner: lab-user
+        group: lab-user
+        remote_src: true
 
     - name: Change file ownership, group and permissions
       ansible.builtin.file:
@@ -45,16 +64,15 @@
         - oc
         - kubectl
         - oc-mirror
-        - mirror-registry
 
     - name: Restore SELinux context
-      ansible.builtin.command: restorecon -v /bin/{{ item }}
+      ansible.builtin.command: restorecon -Rv {{ item }}
       loop:
-        - openshift-install
-        - oc
-        - kubectl
-        - oc-mirror
-        - mirror-registry
+        - /bin/openshift-install
+        - /bin/oc
+        - /bin/kubectl
+        - /bin/oc-mirror
+        - /opt/mirror-registry
       tags:
         - skip_ansible_lint
 
@@ -77,15 +95,13 @@
         owner: lab-user
         group: lab-user
         content: |
-          apiVersion: mirror.openshift.io/v1alpha2
+          apiVersion: mirror.openshift.io/v2alpha1
           kind: ImageSetConfiguration
-          storageConfig:
-            local:
-              path: /home/lab-user/
           mirror:
             platform:
               channels:
                 - name: stable-{{ ocp_maj_ver }}
+                  type: ocp
                   minVersion: {{ ocp_min_ver }}
                   maxVersion: {{ ocp_max_ver }}
               graph: true
@@ -94,13 +110,16 @@
                 packages:
                   - name: web-terminal
                     channels:
-                    - name: fast
+                      - name: fast
+                  - name: devworkspace-operator  # dependency of web-terminal
+                    channels:
+                      - name: fast
                   - name: cincinnati-operator
                     channels:
                       - name: v1
                   - name: cluster-logging
             additionalImages:
-              - name: registry.redhat.io/rhel8/support-tools
+              - name: registry.redhat.io/rhel8/support-tools:latest
 
     - name: Make cluster config directory
       file:
@@ -152,8 +171,14 @@
           platform:
             aws:
               region: REGION
-              subnets:
-                - SUBNETID
+              vpc:
+                subnets:
+                  - id: SUBNETID
+                    roles:
+                      - type: BootstrapNode
+                      - type: ClusterNode
+                      - type: ControlPlaneInternalLB
+                      - type: IngressControllerLB
           publish: Internal
           pullSecret: 'PULLSECRET'
           sshKey: SSHKEY
@@ -181,7 +206,9 @@
           # STIG hardening makes the umask for root 0077
           umask 0022
 
-          mirror-registry install --verbose --quayRoot ${HOME}/quay/ --initUser ${REG_USER} --initPassword ${REG_PASS}
+          pushd /opt/mirror-registry
+          ./mirror-registry install --verbose --quayRoot ${HOME}/quay/ --initUser ${REG_USER} --initPassword ${REG_PASS}
+          popd
 
           echo "$(date) : Completed install of quay mirror registry"
 
@@ -269,7 +296,10 @@
 
 
           echo "$(date) : Mirroring Content..."
-          oc-mirror --config ${HOME}/imageset-config.yaml docker://${HOSTNAME}:8443
+          oc-mirror --config ${HOME}/imageset-config.yaml \
+            --authfile ${HOME}/.docker/config.json \
+            --workspace file://${HOME}/oc-mirror \
+            docker://${HOSTNAME}:8443 --v2
 
           # Ensure hydrate does not run again
           touch ${HOME}/.mirror-registry-hydrate-finished
@@ -300,7 +330,7 @@
           Restart=on-failure
           RestartSec=30
           NotifyAccess=all
-          TimeoutStartSec=3600
+          TimeoutStartSec=7200
 
           [Install]
           WantedBy=multi-user.target default.target
@@ -342,8 +372,8 @@
           cp ${HOME}/cluster/install-config.yaml.template ${HOME}/cluster/install-config.yaml
 
           cat <<EOF >> ${HOME}/cluster/install-config.yaml
-          imageContentSources:
-          $(grep "mirrors:" -A 2 --no-group-separator ${HOME}/oc-mirror-workspace/results-*/imageContentSourcePolicy.yaml)
+          imageDigestSources:
+          $(grep "mirrors:" -A 2 --no-group-separator ${HOME}/oc-mirror/working-dir/cluster-resources/idms-oc-mirror.yaml)
           EOF
 
           cat <<EOF >> ${HOME}/cluster/install-config.yaml
