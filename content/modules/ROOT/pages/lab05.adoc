@@ -4,7 +4,7 @@
 
 🪩 💃 It's DISCO time! 🕺 🪩
 
-Or, perhaps, your cluster will finish installing in the next ~45 minutes... 😸
+Or, perhaps, your cluster will finish installing in the next {install_time}... 😸
 
 Don't worry!
 Your workshop environment includes a previously-built [.salsa]#salsa cluster#, which is also disconnected.
@@ -181,8 +181,8 @@ image::vnc-copy-paste.png[Screenshot of Desktop with noVNC clipboard highlighted
 == Install Operators in a disconnected environment
 
 Operators are like apps.
-OpenShift's OperatorHub is like an app store.
-The OperatorHub is configured, by default, to show you apps / Operators from multiple __sources__.
+OpenShift's Software Catalog (formerly OperatorHub) is like an app store.
+By default, the cluster's `OperatorHub` configuration shows you apps / Operators from multiple __sources__.
 The __sources__ include:
 
 * Operators that are provided by, and supported by, Red Hat
@@ -239,9 +239,11 @@ The command below picks the right directory for you.
 oc apply -f $RESOURCES/cs-redhat-operator-index-v{openshift_version_dashed}.yaml
 oc apply -f $RESOURCES/idms-oc-mirror.yaml -f $RESOURCES/itms-oc-mirror.yaml
 ----
+// TODO(ocp5-recapture): replace with real output from the 5.0 test run
 [.output,subs="attributes"]
 ----
 catalogsource.operators.coreos.com/cs-redhat-operator-index-v{openshift_version_dashed} created
+imagedigestmirrorset.config.openshift.io/idms-release-0 created
 imagedigestmirrorset.config.openshift.io/idms-operator-0 created
 imagetagmirrorset.config.openshift.io/itms-generic-0 created
 ----
@@ -252,17 +254,19 @@ The `CatalogSources` created by `oc-mirror` only contain the Operators that were
 All the other Operators are removed from the __catalog__ because they weren't mirrored and can't be installed.
 --
 
-The new `CatalogSources` will appear in the Web Console / OperatorHub after ~60 seconds.
+The new `CatalogSources` will appear on the Web Console's *Ecosystem* -> *Software Catalog* page after ~60 seconds.
 You may notice that the [.salsa]#salsa.lab cluster's# list of Operators includes the `OpenShift Update Service` and `Logging` Operators in addition to the `Web Terminal` Operator.
 The `DevWorkSpace` Operator is a dependency of the `Web Terminal` Operator.
 
 [TIP]
 --
 The OpenShift Web Console will automatically hide the left-hand navigation menu when the browser window is not wide enough.
-You can reveal the navigation menu, and find the OperatorHub link, by clicking the "hamburger" menu in the top-left corner.
+You can reveal the navigation menu, and find the *Ecosystem* -> *Software Catalog* link, by clicking the "hamburger" menu in the top-left corner.
 --
 
-image::disconnected-operator-catalog.png[Screenshot of the salsa.lab clusters OpenShift Web Console showing OperatorHub with a custom CatalogSource]
+// TODO(ocp5-recapture): re-take this screenshot on 5.0 (Ecosystem -> Software Catalog)
+image::disconnected-operator-catalog.png[Screenshot of the salsa.lab clusters OpenShift Web Console showing the Software Catalog with a custom CatalogSource]
+
 === Install the Web Terminal Operator
 
 Go ahead and install the Web Terminal Operator.
@@ -366,16 +370,18 @@ You can follow along with the OpenShift update by using the following commands.
 ----
 oc get clusterversion
 ----
+// TODO(ocp5-recapture): replace with real output from the 5.0 test run
 [.output,subs="attributes"]
 ----
 NAME      VERSION   AVAILABLE   PROGRESSING   SINCE   STATUS
-version   {openshift_min_version}     True        True          50s     Working towards {openshift_max_version}: 116 of 900 done (12% complete), waiting on etcd, kube-apiserver
+version   {openshift_min_version}     True        True          50s     Working towards {openshift_max_version}: ?? of ?? done (??% complete), waiting on etcd, kube-apiserver
 ----
 
 [.salsa,source,bash,role=execute]
 ----
 watch oc get clusteroperators
 ----
+// TODO(ocp5-recapture): output below is from a 4.18 update with the versions templated; replace with real output from the 5.0 test run
 [.output,subs="attributes"]
 ----
 NAME                      VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE   MESSAGE

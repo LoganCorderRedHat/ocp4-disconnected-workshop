@@ -10,10 +10,17 @@ asciidoc:
     openshift_version: '5.0'
     openshift_version_dashed: '5-0'
     openshift_channel: stable-5.0
-    openshift_min_version: 5.0.1
-    openshift_max_version: 5.0.3
+    openshift_min_version: 5.0.3
+    openshift_max_version: 5.0.4
     mirror_registry_version: 2.0.13
-    oc_mirror_version: 4.22.24
+    oc_mirror_version: '2.0'
+
+    # TODO(ocp5-recapture): replace these placeholders with values measured during the 5.0 test run
+    mirror_download_size: '~?? GB'
+    mirror_download_time: '?? minutes'
+    mirror_upload_time: '?? minutes'
+    rsync_time: '?? minutes'
+    install_time: '?? minutes'
 
     page-pagination: true
     page-links:

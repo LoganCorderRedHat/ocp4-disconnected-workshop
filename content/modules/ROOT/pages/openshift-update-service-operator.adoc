@@ -12,14 +12,15 @@ Please be patient, and leave your feedback on how it can be improved.
 The https://docs.redhat.com/en/documentation/openshift_container_platform/{openshift_version}/html-single/disconnected_environments/index#update-service-overview_updating-disconnected-cluster-osus[OpenShift Update Service Operator (OSUS)] provides a fleet of disconnected OpenShift clusters with centralized updates.
 
 Red Hat maintains an update __"graph"__ that describes the supported, **and blocked**, paths when upgrading an older version of OpenShift to a newer one.
-For example, the __graph__ allows clusters to upgrade directly from version `5.0.1` to `5.0.3`, but it skips `5.0.2`, which is not in the `stable-5.0` channel.
-Clusters that are running an older OpenShift 4 release are instructed, by the __graph__, to first update to the latest `4.22` release before applying a `5.0` update.
+For example, the __graph__ allows clusters to update directly from version `{openshift_min_version}` to `{openshift_max_version}`, and it never offers `5.0.2`, which was not promoted beyond the `candidate-5.0` channel.
+Clusters running OpenShift 4 must first update to a recent `4.22` release, such as `4.22.24`, before they can update to `5.0`.
+These `4.22` to `5.0` update paths appear in the `fast-5.0` channel first, and are typically added to the `stable-5.0` channel later.
 
 `oc-mirror` will download the __graph__ data if the `ImageSetConfiguration` sets `mirror.platform.graph: true`
 
 For example:
 
-[source,yaml]
+[source,yaml,subs="+attributes"]
 ----
 ---
 apiVersion: mirror.openshift.io/v2alpha1
@@ -30,12 +31,12 @@ mirror:
     channels:
       - name: stable-4.22
         type: ocp
-        minVersion: 4.22.20
-        maxVersion: 4.22.24
-      - name: stable-5.0
+        minVersion: 4.22.24
+        maxVersion: 4.22.25
+      - name: {openshift_channel}
         type: ocp
-        minVersion: 5.0.1
-        maxVersion: 5.0.3
+        minVersion: {openshift_min_version}
+        maxVersion: {openshift_max_version}
   ...
 ----
 
@@ -61,15 +62,16 @@ The abbreviated list of tasks include:
 Please install the OpenShift Update Service on the [.salsa]#salsa.lab# cluster.
 Accept all of the default values.
 
-image::disconnected-operator-catalog.png[Screenshot of the salsa.lab clusters OpenShift Web Console showing OperatorHub with a custom CatalogSource]
+// TODO(ocp5-recapture): re-take this screenshot on 5.0 (Ecosystem -> Software Catalog)
+image::disconnected-operator-catalog.png[Screenshot of the salsa.lab clusters OpenShift Web Console showing the Software Catalog with a custom CatalogSource]
 
 After the Operator has finished installing, return to the command-line to apply the `UpdateService` __result file__ that was created by `oc-mirror`.
 
-[WARNING]
+[NOTE]
 --
-The `updateService.yaml` file created by `oc-mirror` will create the `UpdateService` in the `default` namespace.
+The `updateService.yaml` file created by `oc-mirror` defines an `UpdateService` named `update-service-oc-mirror` in the `openshift-update-service` namespace.
 
-The command below includes a `-n openshift-update-service` and creates the `UpdateService` in the correct namespace.
+The command below includes `-n openshift-update-service` to make the namespace explicit.
 --
 
 [.salsa,source,bash,role=execute]
@@ -321,17 +323,18 @@ You can also use the Web Console (under Administration and Cluster Settings) to 
 ----
 oc adm upgrade
 ----
-[.output]
+// TODO(ocp5-recapture): replace with real output from the 5.0 test run
+[.output,subs="+attributes"]
 ----
-Cluster version is 5.0.1
+Cluster version is {openshift_min_version}
 
 Upstream: https://update-service-oc-mirror-route-openshift-update-service.apps.salsa.lab/api/upgrades_info/v1/graph
-Channel: stable-5.0 (available channels: candidate-5.0, fast-5.0, stable-5.0)
+Channel: {openshift_channel} (available channels: ??)
 
 Recommended updates:
 
   VERSION     IMAGE
-  5.0.3       ip-10-0-6-85.us-west-2.compute.internal:8443/openshift/release-images@sha256:...
+  {openshift_max_version}       ip-10-0-6-85.us-west-2.compute.internal:8443/openshift/release-images@sha256:...
 ----
 
 [NOTE]

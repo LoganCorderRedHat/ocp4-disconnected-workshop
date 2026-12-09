@@ -6,11 +6,12 @@
   vars:
     mirror_uri: "https://mirror.openshift.com/pub/openshift-v4/x86_64/clients"
     mirror_registry_uri: "https://mirror.openshift.com/pub/cgw/mirror-registry"
+    oc_mirror_uri: "https://mirror.openshift.com/pub/cgw/oc-mirror"
     ocp_maj_ver: "5.0"
-    ocp_min_ver: "5.0.1"
-    ocp_max_ver: "5.0.3"
-    # OpenShift 5.0 does not publish oc-mirror with its client tools, so use the 4.22 RHEL 9 build
-    oc_mirror_ver: "4.22.24"
+    ocp_min_ver: "5.0.3"
+    ocp_max_ver: "5.0.4"
+    # Starting with OpenShift 5.0, oc-mirror is released on its own instead of with the client tools
+    oc_mirror_ver: "2.0"
     mirror_registry_ver: "2.0.13"
   tasks:
 
@@ -33,7 +34,7 @@
       loop:
         - "{{ mirror_uri }}/ocp/{{ ocp_min_ver }}/openshift-install-linux-{{ ocp_min_ver }}.tar.gz"
         - "{{ mirror_uri }}/ocp/{{ ocp_min_ver }}/openshift-client-linux-amd64-rhel9-{{ ocp_min_ver }}.tar.gz"
-        - "{{ mirror_uri }}/ocp/{{ oc_mirror_ver }}/oc-mirror.rhel9.tar.gz"
+        - "{{ oc_mirror_uri }}/{{ oc_mirror_ver }}/oc-mirror-rhel9-linux-amd64.tar.gz"
 
     - name: Make mirror-registry directory
       ansible.builtin.file:
